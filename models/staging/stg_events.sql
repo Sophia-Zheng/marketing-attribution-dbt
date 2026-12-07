@@ -1,4 +1,17 @@
 with raw as (
+{% if target.type == 'duckdb' %}
+    -- local development: synthetic seed with the same flattened shape
+    select
+        {{ dbt_utils.generate_surrogate_key(['user_pseudo_id', 'event_timestamp', 'event_name']) }} as event_id,
+        user_pseudo_id,
+        cast(event_timestamp as timestamp)  as event_timestamp,
+        event_name,
+        source,
+        medium,
+        campaign,
+        revenue
+    from {{ ref('raw_events') }}
+{% else %}
     select
         {{ dbt_utils.generate_surrogate_key(['user_pseudo_id', 'event_timestamp', 'event_name']) }} as event_id,
         user_pseudo_id,
@@ -10,6 +23,7 @@ with raw as (
         ecommerce.purchase_revenue         as revenue
     from {{ source('ga4', 'events') }}
     where _table_suffix between '20210101' and '20210131'
+{% endif %}
 ),
 
 cleaned as (

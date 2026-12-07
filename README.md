@@ -27,12 +27,15 @@ GA4 events (bigquery-public-data, declared as dbt source)
 ```bash
 pip install dbt-duckdb
 cd marketing-attribution-dbt
-DBT_PROFILES_DIR=. dbt build        # runs seed + models + tests
+dbt deps --profiles-dir .           # installs dbt_utils
+dbt build --profiles-dir .          # runs seed + models + 15 data tests
 ```
+
+Locally, `stg_events` reads a synthetic seed with the same shape as the GA4 data; on BigQuery it reads the GA4 public dataset. The switch is automatic, based on the dbt target.
 
 Inspect results:
 ```bash
-python3 -c "import duckdb; print(duckdb.connect('attribution.duckdb').execute('select * from channel_summary').df())"
+dbt show --select channel_summary --profiles-dir .
 ```
 
 ## Run on BigQuery (GA4 public data)

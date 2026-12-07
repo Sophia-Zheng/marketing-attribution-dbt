@@ -4,3 +4,6 @@ dbt_packages/
 *.duckdb
 .venv/
 profiles.bigquery.yml
+.user.yml
+SQL_REFRESHER.md
+BIGQUERY_SETUP.md
